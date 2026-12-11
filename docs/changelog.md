@@ -10,6 +10,7 @@ lang: fr
 >
 >S'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte.
 
+- Correction de **Arrêter l'inclusion** qui rouvrait le réseau Zigbee pendant 180 s au lieu de le fermer (Zigbee2MQTT 2.x)
 - Correction d'un soucis du bouton de mise à jour du firmware qui n'était pas visible en mode ember
 - Ajout d'une option pour corriger le bootloader si la mise a jour du firmware sur luna a échoué
 
