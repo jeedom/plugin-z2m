@@ -941,6 +941,9 @@ class z2m extends eqLogic {
         if (isset($_infos['endpoint'])) {
           $cmd->setConfiguration('endpoint', $_infos['endpoint']);
         }
+        if (isset($_infos['access'])) {
+          $cmd->setConfiguration('access', $_infos['access']);
+        }
         $cmd->setEqLogic_id($this->getId());
         try {
           $cmd->save();
@@ -1146,14 +1149,23 @@ class z2m extends eqLogic {
   }
 
   public function refreshValue() {
+    $topic = z2m::getRootTopic() . '/' . z2m::convert_from_addr(explode('|', $this->getLogicalId())[0]) . '/get';
+    $requested = array();
     foreach ($this->getCmd('info') as $cmd) {
       $logicalId = explode('::', $cmd->getLogicalId())[0];
-      if (in_array($logicalId, array('linkquality', 'last_seen'))) {
+      if (in_array($logicalId, array('linkquality', 'last_seen')) || isset($requested[$logicalId])) {
         continue;
       }
+      // Bit 4 du champ access de Zigbee2MQTT : la propriete peut etre lue a la demande (get).
+      // Sans ce bit, Zigbee2MQTT repond "No converter available". Les commandes sans access connu sont toujours rafraichies.
+      $access = $cmd->getConfiguration('access', '');
+      if ($access !== '' && ((int) $access & 4) == 0) {
+        continue;
+      }
+      $requested[$logicalId] = true;
       $datas = array($logicalId => '');
-      log::add('z2m', 'debug', '[execute] ' . z2m::getRootTopic() . '/' . z2m::convert_from_addr(explode('|', $this->getLogicalId())[0]) . '/get => ' . json_encode($datas));
-      mqtt2::publish(z2m::getRootTopic() . '/' . z2m::convert_from_addr(explode('|', $this->getLogicalId())[0]) . '/get', json_encode($datas));
+      log::add('z2m', 'debug', '[execute] ' . $topic . ' => ' . json_encode($datas));
+      mqtt2::publish($topic, json_encode($datas));
     }
   }
 
