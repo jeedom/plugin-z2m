@@ -1,9 +1,3 @@
----
-title: Changelog
-plugin: Jeezigbee
-lang: fr
----
-
 # Changelog JeeZigbee
 
 >**IMPORTANT**

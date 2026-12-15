@@ -19,10 +19,10 @@
 	"hasDependency": true,
 	"hasOwnDeamon": true,
 	"maxDependancyInstallTime": 30,
-	"changelog": "https://doc.jeedom.com/#language#/plugins/automation protocol/z2m/changelog",
-	"documentation": "https://doc.jeedom.com/#language#/plugins/automation protocol/z2m/",
-	"changelog_beta": "https://doc.jeedom.com/#language#/plugins/automation protocol/z2m/beta/changelog",
-	"documentation_beta": "https://doc.jeedom.com/#language#/plugins/automation protocol/z2m/beta",
+	"changelog": "https://doc.jeedom.com/plugins/automation protocol/z2m/#language#/changelog",
+	"documentation": "https://doc.jeedom.com/plugins/automation protocol/z2m/#language#/",
+	"changelog_beta": "https://doc.jeedom.com/plugins/automation protocol/z2m/beta/#language#/changelog",
+	"documentation_beta": "https://doc.jeedom.com/plugins/automation protocol/z2m/beta/#language#/",
 	"link": {
 		"forum": "Lien vers le forum",
 		"video": "Lien vers une video"

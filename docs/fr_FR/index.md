@@ -1,9 +1,3 @@
----
-title: Documentation
-plugin: Jeezigbee
-lang: fr
----
-
 # Plugin jeezigbee
 
 >**IMPORTANT**
