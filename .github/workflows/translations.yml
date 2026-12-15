@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   statuses: write
+  actions: write
 
 concurrency:
   group: translations-${{ github.ref }}
@@ -23,3 +24,10 @@ jobs:
         with:
           deepl_api_key: ${{ secrets.DEEPL_API_KEY }}
           docs: flat
+      - name: Run PHP checks on the translation commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(git -C plugin rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            gh workflow run work.yml --repo "$GITHUB_REPOSITORY" --ref beta
+          fi
