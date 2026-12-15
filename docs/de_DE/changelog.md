@@ -1,9 +1,3 @@
----
-title: Änderungsprotokoll
-plugin: Jeezigbee
-lang: de
----
-
 # Änderungsprotokoll JeeZigbee
 
 >**WICHTIG**

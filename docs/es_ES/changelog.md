@@ -1,9 +1,3 @@
----
-title: Registro de cambios
-plugin: Jeezigbee
-lang: es
----
-
 # Registro de cambios de JeeZigbee
 
 >**IMPORTANTE**
