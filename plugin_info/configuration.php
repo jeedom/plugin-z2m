@@ -92,7 +92,7 @@ if (!isConnect()) {
         <select class="configKey form-control" data-l1key="controller" id="sel_z2mControllerType">
           <option value="ti">ZNP/TI</option>
 	  <option value="zstack">Zstack</option>
-          <option value="ezsp">EZSP (Atlas/Luna/Smart)</option>
+          <option value="ezsp">EZSP (Atlas/Smart)</option>
 	  <option value="ember">{{Ember (Luna, ou firmware EmberZNet 7.4 et plus)}}</option>	
           <option value="deconz">Deconz/Conbee</option>
           <option value="conbee_3">Conbee 3</option>
