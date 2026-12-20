@@ -62,17 +62,22 @@ class z2m extends eqLogic {
       }
       log::add(__CLASS__ . '_firmware', 'info', __('Lancement de la mise à jour du firmware pour : ', __FILE__) . $_options['port'] . ' => ' . $cmd);
     } else if ($_options['sub_controller'] == 'luna') {
-      if (file_exists('/dev/ttyLuna-Zigbee')) {
-        $_options['port'] = '/dev/ttyLuna-Zigbee';
-      } else {
-        $_options['port'] = '/dev/ttyUSB1';
+      if ($_options['firmware'] == 'fix_bootloader_luna') {
+        $cmd = 'sudo chmod +x ' . __DIR__ . '/../../resources/misc/fix_luna_fimrware_update.sh;';
+        $cmd .= 'sudo ' . __DIR__ . '/../../resources/misc/fix_luna_fimrware_update.sh';
+      }else{
+        if (file_exists('/dev/ttyLuna-Zigbee')) {
+          $_options['port'] = '/dev/ttyLuna-Zigbee';
+        } else {
+          $_options['port'] = '/dev/ttyUSB1';
+        }
+        $cmd = 'sudo chmod +x ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_arm64_debian_V8;';
+        $cmd .= 'sudo chmod +x ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_498_EZSP0x0E;';
+        #$cmd .= 'sudo ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_498_EZSP0x0E -n1 -p '.$_options['port'].' -b115200 -T >> ' . $log . ' 2>&1;';
+        #$cmd .= 'sudo ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_498_EZSP0x0E -n1 -p '.$_options['port'].' -b115200 -T -F '. __DIR__ . '/../../resources/misc/luna/' . $_options['firmware'].' -V210 >> ' . $log . ' 2>&1;';
+        $cmd .= 'sudo ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_arm64_debian_V8 -n1 -p ' . $_options['port'] . ' -b115200 -F ' . __DIR__ . '/../../resources/misc/luna/' . $_options['firmware'] . ' >> ' . $log . ' 2>&1;';
+        #$cmd .= 'sudo ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_498_EZSP0x0E -n1 -p '.$_options['port'].' -b115200 -T >> ' . $log . ' 2>&1;';
       }
-      $cmd = 'sudo chmod +x ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_arm64_debian_V8;';
-      $cmd .= 'sudo chmod +x ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_498_EZSP0x0E;';
-      #$cmd .= 'sudo ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_498_EZSP0x0E -n1 -p '.$_options['port'].' -b115200 -T >> ' . $log . ' 2>&1;';
-      #$cmd .= 'sudo ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_498_EZSP0x0E -n1 -p '.$_options['port'].' -b115200 -T -F '. __DIR__ . '/../../resources/misc/luna/' . $_options['firmware'].' -V210 >> ' . $log . ' 2>&1;';
-      $cmd .= 'sudo ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_arm64_debian_V8 -n1 -p ' . $_options['port'] . ' -b115200 -F ' . __DIR__ . '/../../resources/misc/luna/' . $_options['firmware'] . ' >> ' . $log . ' 2>&1;';
-      #$cmd .= 'sudo ' . __DIR__ . '/../../resources/misc/luna/AmberGwZ3_498_EZSP0x0E -n1 -p '.$_options['port'].' -b115200 -T >> ' . $log . ' 2>&1;';
     } else {
       log::add(__CLASS__ . '_firmware', 'alert', __('Pas de mise à jour possible du firmware pour : ', __FILE__) . $_options['port']);
       return;
@@ -519,6 +524,11 @@ class z2m extends eqLogic {
         if (isset($values['last_seen']) && $eqLogic->getConfiguration('maxLastSeen', 0) > 0 && (strtotime($values['last_seen']) + $eqLogic->getConfiguration('maxLastSeen', 0)) < strtotime('now')) {
           continue;
         }
+        $additionalExposes = self::getAdditionalExposes($eqLogic->getConfiguration('model'));
+        if (!empty($additionalExposes) && is_array($values)) {
+          // Apply supplemental fields before native fields that may trigger scenarios.
+          $values = array_intersect_key($values, $additionalExposes) + $values;
+        }
         foreach ($values as $logical_id => &$value) {
           if (($value === null || $value === '') && $logical_id != 'action_code') {
             continue;
@@ -527,6 +537,9 @@ class z2m extends eqLogic {
             continue;
           }
           $raw_value = $value;
+          if (is_array($value) && isset($additionalExposes[$logical_id]['list_separator'])) {
+            $value = implode($additionalExposes[$logical_id]['list_separator'], $value);
+          }
           if ($logical_id == 'last_seen') {
             $value = (is_numeric($value)) ? date('Y-m-d H:i:s', intval($value) / 1000) : date('Y-m-d H:i:s', strtotime($value));
           }
@@ -594,7 +607,7 @@ class z2m extends eqLogic {
       log::add('z2m', 'error', __('Z2M à renvoyé une erreur : ', __FILE__) . json_encode($_datas['response']));
     }
     if (isset($_datas['response']['permit_join'])) {
-      if ($_datas['response']['permit_join']['data']['value'] || $_datas['response']['permit_join']['status'] == 'ok') {
+      if ($_datas['response']['permit_join']['status'] == 'ok' && (!empty($_datas['response']['permit_join']['data']['value']) || (isset($_datas['response']['permit_join']['data']['time']) && $_datas['response']['permit_join']['data']['time'] > 0))) {
         event::add('jeedom::alert', array(
           'level' => 'success',
           'page' => 'z2m',
@@ -688,6 +701,11 @@ class z2m extends eqLogic {
             continue;
           }
           $eqLogic->createCmd($expose);
+        }
+        foreach (self::getAdditionalExposes($eqLogic->getConfiguration('model')) as $property => $expose) {
+          if (!is_object($eqLogic->getCmd('info', $property))) {
+            $eqLogic->createCmd(array('name' => $property, 'property' => $property) + $expose);
+          }
         }
         file_put_contents(__DIR__ . '/../../data/devices/' . $addr . '.json', json_encode($device));
         if ($new !== null) {
@@ -836,6 +854,14 @@ class z2m extends eqLogic {
     return 'plugins/z2m/data/img/' . $model . '.jpg';
   }
 
+  private static function getAdditionalExposes($_model) {
+    static $exposesByModel = null;
+    if ($exposesByModel === null) {
+      $exposesByModel = json_decode(file_get_contents(__DIR__ . '/../config/additional-exposes.json'), true) ?? array();
+    }
+    return $exposesByModel[$_model] ?? array();
+  }
+
   public static function getCmdConf($_infos, $_suffix = null, $_preffix = null, $_father_property = null) {
     if ($_infos['type'] == 'composite') {
       return null;
@@ -914,6 +940,9 @@ class z2m extends eqLogic {
         }
         if (isset($_infos['endpoint'])) {
           $cmd->setConfiguration('endpoint', $_infos['endpoint']);
+        }
+        if (isset($_infos['access'])) {
+          $cmd->setConfiguration('access', $_infos['access']);
         }
         $cmd->setEqLogic_id($this->getId());
         try {
@@ -1120,14 +1149,23 @@ class z2m extends eqLogic {
   }
 
   public function refreshValue() {
+    $topic = z2m::getRootTopic() . '/' . z2m::convert_from_addr(explode('|', $this->getLogicalId())[0]) . '/get';
+    $requested = array();
     foreach ($this->getCmd('info') as $cmd) {
       $logicalId = explode('::', $cmd->getLogicalId())[0];
-      if (in_array($logicalId, array('linkquality', 'last_seen'))) {
+      if (in_array($logicalId, array('linkquality', 'last_seen')) || isset($requested[$logicalId])) {
         continue;
       }
+      // Bit 4 du champ access de Zigbee2MQTT : la propriete peut etre lue a la demande (get).
+      // Sans ce bit, Zigbee2MQTT repond "No converter available". Les commandes sans access connu sont toujours rafraichies.
+      $access = $cmd->getConfiguration('access', '');
+      if ($access !== '' && ((int) $access & 4) == 0) {
+        continue;
+      }
+      $requested[$logicalId] = true;
       $datas = array($logicalId => '');
-      log::add('z2m', 'debug', '[execute] ' . z2m::getRootTopic() . '/' . z2m::convert_from_addr(explode('|', $this->getLogicalId())[0]) . '/get => ' . json_encode($datas));
-      mqtt2::publish(z2m::getRootTopic() . '/' . z2m::convert_from_addr(explode('|', $this->getLogicalId())[0]) . '/get', json_encode($datas));
+      log::add('z2m', 'debug', '[execute] ' . $topic . ' => ' . json_encode($datas));
+      mqtt2::publish($topic, json_encode($datas));
     }
   }
 

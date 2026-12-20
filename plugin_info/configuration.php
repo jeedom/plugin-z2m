@@ -92,13 +92,20 @@ if (!isConnect()) {
         <select class="configKey form-control" data-l1key="controller" id="sel_z2mControllerType">
           <option value="ti">ZNP/TI</option>
 	  <option value="zstack">Zstack</option>
-          <option value="ezsp">EZSP (Atlas/Luna/Smart)</option>
-	  <option value="ember">Ember (Luna)</option>	
+          <option value="ezsp">EZSP (Atlas/Smart)</option>
+	  <option value="ember">{{Ember (Luna, ou firmware EmberZNet 7.4 et plus)}}</option>	
           <option value="deconz">Deconz/Conbee</option>
           <option value="conbee_3">Conbee 3</option>
           <option value="raspbee_2">Raspbee 2</option>
           <option value="zigate">Zigate (alpha)</option>
         </select>
+      </div>
+    </div>
+    <div class="form-group z2m_mode local z2m_controllerType ezsp">
+      <div class="col-md-offset-4 col-md-6">
+        <div class="alert alert-info" style="margin-bottom:0;">
+          {{Le driver EZSP est déprécié par Zigbee2MQTT au profit du driver Ember. Si le firmware de votre contrôleur est en version EmberZNet 7.4 ou plus, il est recommandé de choisir le type Ember (sauvegardez puis redémarrez le démon). Sinon, conservez EZSP : avec un firmware plus ancien, le driver Ember ne fonctionne pas. Voir la documentation du plugin, partie EZSP ou Ember.}}
+        </div>
       </div>
     </div>
     <div class="form-group z2m_mode local z2m_controllerType ezsp ember ti zstack">
@@ -109,7 +116,7 @@ if (!isConnect()) {
         <input type="number" class="configKey form-control" data-l1key="baudrate" />
       </div>
     </div>
-    <div class="form-group z2m_controllerType ezsp z2m_mode local">
+    <div class="form-group z2m_controllerType ezsp ember z2m_mode local">
       <label class="col-md-4 control-label">{{Mise à jour du firmware du contrôleur}}
         <sup><i class="fas fa-question-circle tooltips" title="{{Cliquez sur le bouton pour mettre à jour le firmware du contrôleur<br/>Le démon Zigbee est stoppé durant le processus}}"></i></sup>
       </label>

@@ -1,10 +1,3 @@
----
-layout: plugin
-title: Documentation
-plugin: Jeezigbee
-lang: fr
----
-
 # Plugin jeezigbee
 
 >**IMPORTANT**
@@ -55,6 +48,25 @@ Vous pouvez dans la configuration du plugin :
 - Le plugin vous indique aussi si vous avez (au moins) la version recommandée par jeedom, ce n'est pas obligatoire mais conseillé d'être dans cette version ou plus
 - Vous pouvez changer le port de d'écoute de l'interface de Zigbee2MQTT (il n'est pas recommandé de toucher à ça a moins de bien savoir ce que vous faites)
 - Il est possible pour les contrôleurs EZSP Elelabs de mettre à jour le firmware
+
+### EZSP ou Ember (contrôleurs Silicon Labs)
+
+Les contrôleurs à puce Silicon Labs (dont ceux des box Atlas, Luna et Smart) peuvent être utilisés avec deux types de contrôleur :
+
+- **Ember** : le driver actuel de Zigbee2MQTT. Il nécessite un firmware **EmberZNet 7.4 ou plus** sur le contrôleur.
+- **EZSP** : l'ancien driver, **déprécié par Zigbee2MQTT** et qui ne reçoit plus de corrections. Il reste nécessaire pour les contrôleurs dont le firmware est antérieur à la version 7.4.
+
+>**IMPORTANT**
+>
+> Toutes les box et clés ne disposent pas encore d'un firmware compatible Ember. Ne passez en Ember que si le firmware de votre contrôleur est en version 7.4 ou plus : avec un firmware plus ancien, le démon ne pourra pas démarrer. Dans ce cas, restez en EZSP.
+
+Pour passer d'EZSP à Ember :
+
+1. Si besoin, mettez à jour le firmware du contrôleur (bouton **Mettre à jour le firmware** de la configuration du plugin, ou outil du fabricant) vers une version EmberZNet 7.4 ou plus.
+2. Dans la configuration du plugin, choisissez le type de contrôleur **Ember**, puis sauvegardez.
+3. Redémarrez le démon et vérifiez dans les logs que Zigbee2MQTT démarre correctement.
+
+En cas de problème au démarrage, revenez au type EZSP et redémarrez le démon.
 
 >**IMPORTANT**
 >

@@ -126,7 +126,6 @@
         "8.0.3.0": "8.0.3.0",
         "Atlas (\/dev\/ttyS2)": "Atlas (\/dev\/ttyS2)",
         "Aucun": "Aucun",
-        "Correction bootloader (uniquement Atlas)": "Correction bootloader (uniquement Atlas)",
         "Dernier firmware zigbee officiel": "Dernier firmware zigbee officiel",
         "Elelabs\/Popp": "Elelabs\/Popp",
         "Experimental (Pas de support\/Pas de garantie": "Experimental (Pas de support\/Pas de garantie",
@@ -140,7 +139,9 @@
         "Mise à jour du firmware de la clef": "Mise à jour du firmware de la clef",
         "Port Zigbee": "Port Zigbee",
         "Stable": "Stable",
-        "Type de clef": "Type de clef"
+        "Type de clef": "Type de clef",
+        "[ATLAS] Correction bootloader": "[ATLAS] Correzione del bootloader",
+        "[LUNA] Correction bootloader": "[LUNA] Correzione del bootloader"
     },
     "plugins\/z2m\/desktop\/modal\/group.php": {
         "Action": "Action",
@@ -279,8 +280,10 @@
         "Converters (réservé aux utilisateurs avancés)": "Converters (réservé aux utilisateurs avancés)",
         "Distant": "Distant",
         "Editer": "Editer",
+        "Ember (Luna, ou firmware EmberZNet 7.4 et plus)": "Ember (Luna o firmware EmberZNet 7.4 e versioni successive)",
         "Identifiant": "Identifiant",
         "Laisser vide pour installer la dernière version disponible <br\/>Si vous voulez forcer une installation précise, cliquez sur le bouton &#x2192; Liste des versions <br\/> Encodez la version voulue et pensez à sauvegarder avant de relancer les dépendances": "Laisser vide pour installer la dernière version disponible <br\/>Si vous voulez forcer une installation précise, cliquez sur le bouton → Liste des versions <br\/> Encodez la version voulue et pensez à sauvegarder avant de relancer les dépendances",
+        "Le driver EZSP est déprécié par Zigbee2MQTT au profit du driver Ember. Si le firmware de votre contrôleur est en version EmberZNet 7.4 ou plus, il est recommandé de choisir le type Ember (sauvegardez puis redémarrez le démon). Sinon, conservez EZSP : avec un firmware plus ancien, le driver Ember ne fonctionne pas. Voir la documentation du plugin, partie EZSP ou Ember.": "Il driver EZSP è stato sostituito da Zigbee2MQTT a favore del driver Ember. Se il firmware del controller è nella versione EmberZNet 7.4 o superiore, si consiglia di selezionare il tipo Ember (salvare e riavviare il demone). In caso contrario, mantenere EZSP: con un firmware più vecchio, il driver Ember non funziona. Consultare la documentazione del plugin, sezione EZSP o Ember.",
         "Le plugin jMQTT est installé, veuillez vérifier la configuration du broker dans le plugin jMQTT et la reporter, si nécessaire, dans le plugin MQTT Manager.": "Le plugin jMQTT est installé, veuillez vérifier la configuration du broker dans le plugin jMQTT et la reporter, si nécessaire, dans le plugin MQTT Manager",
         "Liste des versions": "Liste des versions",
         "Local": "Local",
